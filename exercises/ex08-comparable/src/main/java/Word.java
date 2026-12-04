@@ -30,14 +30,15 @@ public class Word implements Comparable<Word> {
    * if this word is shorter than {@code other}, a positive number if it is
    * longer, and 0 if they have the same length.
    *
+   * <p>This natural ordering is inconsistent with {@link #equals(Object)} because
+   * distinct objects of the same word length compare as zero.
+   *
    * @param other the word to compare with
    * @return negative, zero, or positive as this word is shorter, the same
    *     length, or longer than other
    */
   @Override
   public int compareTo(Word other) {
-    // TODO: String has a .length() method. The difference of the two lengths is
-    //       already negative / zero / positive in the right cases.
-    return 0;
+    return text.length() - other.text.length();
   }
 }
