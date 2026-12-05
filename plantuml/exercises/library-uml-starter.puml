@@ -27,19 +27,70 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+interface Borrowable {
+  + getLoanPeriodWeeks() : int
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+class Book {
+  - loanPeriodWeeks : int = 3
+  + getLoanPeriodWeeks() : int
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class DVD {
+  - loanPeriodWeeks : int = 1
+  + getLoanPeriodWeeks() : int
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class ReferenceOnlyItem
 
-' TODO: add the arrows between all of your types.
+class Member {
+  - memberNumber : String
+  - lateFee : BigDecimal
+  + getMemberNumber() : String
+  + waiveLateFee()
+}
+
+class Librarian {
+  + addItem(library : Library, item : Item)
+  + waiveLateFee(member : Member)
+}
+
+class Library {
+  + login(memberNumber : String) : Member
+  + addItem(item : Item)
+  + borrow(member : Member, item : Borrowable) : Loan
+  + placeHold(member : Member, item : Borrowable) : Hold
+  + isOnLoan(item : Borrowable) : boolean
+}
+
+class Loan {
+  - dueDate : LocalDate
+  - returned : boolean
+  + isActive() : boolean
+}
+
+class Hold
+
+Item <|-- Book
+Item <|-- DVD
+Item <|-- ReferenceOnlyItem
+Borrowable <|.. Book
+Borrowable <|.. DVD
+
+Library "1" -- "0..*" Item : catalogue
+Library "1" -- "0..*" Member : registers
+Library "1" -- "0..*" Loan : records
+Library "1" -- "0..*" Hold : records
+Librarian ..> Library : adds items
+Librarian ..> Member : waives fees
+Loan "0..*" --> "1" Member : borrower
+Loan "0..*" --> "1" Borrowable : item
+Hold "0..*" --> "1" Member : requester
+Hold "0..*" --> "1" Borrowable : item
+
+note right of Library
+  placeHold records a hold only when
+  the item has an active loan.
+end note
 
 @enduml
